@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Interactive portfolio demo of a cloud-native AWS property search and comparison project.">
+  <title>Property Compare | AWS Engineering Project</title>
+  <style>
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #17212b;
+  background: #f7f8fa;
+  --primary: #ff385c;
+  --primary-dark: #df2347;
+  --ink: #17212b;
+  --muted: #667085;
+  --line: #e4e7ec;
+  --surface: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 10% 0%, rgba(255, 56, 92, 0.13), transparent 30rem),
+    #f7f8fa;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 4rem);
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--primary);
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  color: white;
+  background: var(--primary);
+  border-radius: 0.7rem;
+}
+
+.account,
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.profile {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.avatar {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  color: white;
+  font-weight: 700;
+  background: var(--ink);
+  border-radius: 50%;
+}
+
+main {
+  width: min(960px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 5rem 0;
+}
+
+.hero {
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 0.7rem;
+  color: var(--primary);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+h1 {
+  max-width: 780px;
+  margin: 0 auto;
+  font-size: clamp(2.3rem, 7vw, 4.7rem);
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+}
+
+.subtitle {
+  max-width: 650px;
+  margin: 1.3rem auto 2.25rem;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.search-card,
+.profile-card,
+.result-card,
+.status {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow: 0 18px 55px rgba(16, 24, 40, 0.08);
+}
+
+.profile-card {
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  text-align: left;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.database-status {
+  padding: 0.45rem 0.7rem;
+  color: #166534;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: #dcfce7;
+  border-radius: 999px;
+}
+
+.profile-form {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.9rem;
+}
+
+.compare-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem 1rem;
+}
+
+.compare-form button {
+  grid-column: 1 / -1;
+}
+
+#compare-selected li,
+#compare-results li {
+  padding: 0.45rem 0;
+}
+
+.profile-form label {
+  display: grid;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.profile-bio,
+.profile-form .button {
+  grid-column: 1 / -1;
+}
+
+.search-card {
+  padding: 1.1rem;
+  text-align: left;
+}
+
+.search-card label {
+  display: block;
+  margin: 0 0 0.55rem 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.search-row {
+  display: flex;
+  gap: 0.7rem;
+}
+
+input,
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 1rem;
+  color: var(--ink);
+  font: inherit;
+  background: #f9fafb;
+  border: 1px solid #d0d5dd;
+  border-radius: 0.85rem;
+  outline: none;
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(255, 56, 92, 0.12);
+}
+
+textarea {
+  resize: vertical;
+}
+
+input:disabled {
+  color: #667085;
+  background: #eef0f3;
+}
+
+.button {
+  padding: 0.8rem 1rem;
+  font: inherit;
+  font-weight: 750;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 0.8rem;
+  cursor: pointer;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.button-primary {
+  color: white;
+  background: var(--primary);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+}
+
+.button-dark {
+  color: white;
+  background: var(--ink);
+}
+
+.button-light {
+  color: var(--ink);
+  background: #eef0f3;
+}
+
+.hint {
+  margin: 0.65rem 0.2rem 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.status,
+.result-card {
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  text-align: left;
+}
+
+.status.error {
+  color: #9b1c31;
+  background: #fff2f4;
+  border-color: #ffc2ce;
+}
+
+.result-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: clamp(1.2rem, 4vw, 1.8rem);
+  line-height: 1.25;
+}
+
+.price {
+  text-align: right;
+}
+
+.price strong {
+  display: block;
+  color: var(--primary);
+  font-size: 2rem;
+}
+
+.price span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.7rem;
+  margin-top: 1.5rem;
+}
+
+.facts div {
+  padding: 0.9rem;
+  background: #f9fafb;
+  border-radius: 0.85rem;
+}
+
+.facts span,
+.facts strong {
+  display: block;
+}
+
+.facts span {
+  margin-bottom: 0.3rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+footer {
+  padding: 2rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+footer a {
+  color: inherit;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 720px) {
+  .topbar {
+    align-items: flex-start;
+  }
+
+  .profile {
+    display: none;
+  }
+
+  main {
+    padding: 3.5rem 0;
+  }
+
+  .search-row,
+  .result-heading,
+  .section-heading {
+    flex-direction: column;
+  }
+
+  .profile-form {
+    grid-template-columns: 1fr;
+  }
+
+  .search-row .button {
+    width: 100%;
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .price {
+    text-align: left;
+  }
+}
+
+.nav-link { color: var(--ink); text-decoration: none; font-size: .9rem; font-weight: 650; }
+.demo-label { color: #5c6470; font-weight: 650; font-size: .8rem; background: #f4f5f7; border: 1px solid var(--line); border-radius: 999px; padding: .35rem .65rem; white-space: nowrap; }
+.samples { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; margin-top: .8rem; font-size: .82rem; color: var(--muted); }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: .35rem .7rem; background: white; color: var(--ink); font: inherit; cursor: pointer; }
+.chip:hover { border-color: var(--primary); color: var(--primary-dark); }
+.add-compare { margin-top: 1rem; }
+.help { color: var(--muted); }
+.selected-list, .ranked-list { padding: 0; list-style: none; display: grid; gap: .5rem; }
+.selected-list li, .ranked-list li { background: #f9fafb; border-radius: .8rem; padding: .8rem !important; display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
+.selected-list small, .ranked-list small { display: block; margin-top: .3rem; color: var(--muted); line-height: 1.5; }
+.remove-btn { font-size: .8rem; padding: .45rem .65rem; }
+.rank-score { font-size: 1.15rem; color: #166534; font-weight: 800; white-space: nowrap; }
+.architecture-flow { display: grid; grid-template-columns: repeat(2,1fr); gap: .7rem; margin-top: 1.2rem; }
+.architecture-flow div { background: #f9fafb; border: 1px solid var(--line); border-radius: .85rem; padding: .9rem; }
+.architecture-flow strong, .architecture-flow span { display: block; }
+.architecture-flow span { font-size: .82rem; color: var(--muted); margin-top: .35rem; }
+.architecture p:not(.eyebrow) { line-height: 1.65; }
+#compare-status:empty, #compare-results:empty { display: none; }
+#compare-card .compare-form { align-items: center; }
+@media(max-width: 600px) {
+ .account { flex-wrap: wrap; justify-content: flex-end; gap: .35rem; }
+ .brand { font-size: 1rem; }
+ .demo-label { display: none; }
+ .architecture-flow, .compare-form { grid-template-columns: 1fr; }
+ .compare-form { gap: .5rem; }
+ .compare-form input { margin-bottom: .35rem; }
+ .selected-list li, .ranked-list li { align-items: flex-start; }
+}
+
+</style>
+  
+  
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">⌂</span> Property Compare</a>
+  <div class="account"><span class="demo-label">Portfolio demo</span><a class="nav-link" href="#architecture">Architecture</a></div>
+</header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">AWS engineering project</p>
+    <h1>Find and compare properties.</h1>
+    <p class="subtitle">Search an address, add two or three properties, and rank them against your nightly budget and bedroom needs.</p>
+    <form id="search-form" class="search-card">
+      <label for="address">Property address</label>
+      <div class="search-row"><input id="address" name="address" type="search" minlength="5" maxlength="250" required placeholder="e.g. Chicago, IL"><button class="button button-primary" type="submit">Search</button></div>
+      <div class="samples"><span>Try an example:</span><button type="button" class="chip" data-address="Chicago, IL">Chicago</button><button type="button" class="chip" data-address="Delaware, USA">Delaware</button><button type="button" class="chip" data-address="350 5th Ave, New York, NY">New York</button><button type="button" class="chip" data-address="Baltimore, MD">Baltimore</button></div>
+      <p class="hint">Uses illustrative property data. No real listings, AWS requests, or account required.</p>
+    </form>
+  </section>
+  <section id="status" class="status hidden" role="status" aria-live="polite"></section>
+  <section id="result" class="result-card hidden" aria-live="polite" aria-labelledby="result-address">
+    <div class="result-heading"><div><p id="result-source" class="eyebrow"></p><h2 id="result-address"></h2></div><div class="price"><strong id="result-price"></strong><span>/ night (demo)</span></div></div>
+    <div class="facts">
+      <div><span>Bedrooms</span><strong id="result-bedrooms"></strong></div><div><span>Bathrooms</span><strong id="result-bathrooms"></strong></div><div><span>Latitude</span><strong id="result-latitude"></strong></div><div><span>Longitude</span><strong id="result-longitude"></strong></div>
+    </div>
+    <button id="add-compare" class="button button-dark add-compare" type="button">Add this property to comparison</button>
+  </section>
+  <section id="compare-card" class="profile-card" aria-labelledby="compare-title">
+    <div class="section-heading"><div><p class="eyebrow">Property ranking engine</p><h2 id="compare-title">Compare properties</h2></div><span id="selection-count" class="database-status">0 of 3 selected</span></div>
+    <p class="help" id="selected-help">Search and add at least two properties.</p>
+    <ul id="compare-selected" class="selected-list"></ul>
+    <form id="compare-form" class="compare-form">
+      <label for="compare-budget">Maximum nightly budget ($)</label><input id="compare-budget" type="number" min="70" max="5000" step="1" value="200" required>
+      <label for="compare-bedrooms">Minimum bedrooms</label><input id="compare-bedrooms" type="number" min="1" max="6" step="1" value="2" required>
+      <button id="compare-button" class="button button-primary" type="submit" disabled>Run comparison</button>
+    </form>
+    <p id="compare-status" role="status" aria-live="polite"></p>
+    <ol id="compare-results" class="ranked-list"></ol>
+    <button id="clear-compare" class="button button-light hidden" type="button">Clear comparison</button>
+  </section>
+  <section id="architecture" class="profile-card architecture" aria-labelledby="architecture-title">
+    <p class="eyebrow">Original AWS architecture</p><h2 id="architecture-title">From request to result</h2>
+    <p>The original course project used the following AWS services. This public portfolio version runs the same ranking logic entirely in the browser.</p>
+    <div class="architecture-flow">
+      <div><strong>1. Web delivery</strong><span>Amazon S3 · CloudFront</span></div>
+      <div><strong>2. Identity &amp; API</strong><span>Cognito · API Gateway · Lambda</span></div>
+      <div><strong>3. Data</strong><span>DynamoDB · Aurora PostgreSQL</span></div>
+      <div><strong>4. Containers</strong><span>Docker · ECR · ECS Fargate</span></div>
+    </div>
+    <p class="hint">Original access controls and observability: IAM and CloudWatch. Amazon EKS / Kubernetes is a possible future extension, not a deployed service in this demo.</p>
+  </section>
+</main>
+<footer>Educational portfolio project by Evan Nguebou · Demo prices are illustrative · Not affiliated with Airbnb</footer>
+<script>
+(function (root) {
+  "use strict";
+  const samples = {
+    "chicago, il": { price: 271, bedrooms: 2, bathrooms: 3, latitude: 41.87556, longitude: -87.62442 },
+    "delaware, usa": { price: 70, bedrooms: 3, bathrooms: 1, latitude: 38.69205, longitude: -75.40133 },
+    "350 5th ave, new york, ny": { price: 242, bedrooms: 2, bathrooms: 2, latitude: 40.7484, longitude: -73.9857 },
+    "baltimore, md": { price: 128, bedrooms: 3, bathrooms: 2, latitude: 39.2904, longitude: -76.6122 }
+  };
+  function normalize(address) {
+    return address.normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s+/g," ");
+  }
+  async function propertyFor(address) {
+    const display = address.trim();
+    if (display.length < 5 || display.length > 250) throw new Error("Enter an address containing 5–250 characters.");
+    const key = normalize(display);
+    const example = Object.prototype.hasOwnProperty.call(samples,key) ? samples[key] : null;
+    if (example) return { key, address: display, ...example };
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(key)));
+    const view = new DataView(hash.buffer);
+    return { key, address: display, price: 70+view.getUint32(0)%231, bedrooms: 1+view.getUint32(4)%4, bathrooms: 1+view.getUint32(8)%3, latitude: null, longitude: null };
+  }
+  function rank(properties,budget,minimumBedrooms) {
+    if (properties.length<2 || properties.length>3) throw new Error("Select two or three properties.");
+    if (!Number.isInteger(budget) || budget<70 || budget>5000 || !Number.isInteger(minimumBedrooms) || minimumBedrooms<1 || minimumBedrooms>6) throw new Error("Enter a budget between $70 and $5,000 and 1–6 bedrooms.");
+    return properties.map(p=>{
+      const affordable=p.price<=budget, spacious=p.bedrooms>=minimumBedrooms;
+      const score=(affordable?55:0)+(spacious?35:0)+Math.max(0,10-Math.floor(Math.abs(p.price-budget)/25));
+      return {...p,score,reason:(affordable?"Within your nightly budget":"Above your nightly budget")+". "+(spacious?"Enough bedrooms":"Fewer bedrooms than requested")+"."};
+    }).sort((a,b)=>b.score-a.score||a.price-b.price);
+  }
+  const engine={normalize,propertyFor,rank};
+  if (typeof module!=="undefined" && module.exports) module.exports=engine;
+  else root.PropertyEngine=engine;
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const cache = new Map();
+let current = null, selected = [];
+const engine = window.PropertyEngine;
+const hide = (el, shouldHide) => el.classList.toggle("hidden",shouldHide);
+const money = n => "$"+n.toLocaleString("en-US");
+function report(message,error=false) {
+  $("status").textContent=message;
+  $("status").classList.toggle("error",error);
+  hide($("status"),!message);
+}
+function showProperty(p,cached) {
+  current=p;
+  $("result-source").textContent=cached?"Retrieved from browser cache":"Generated demo property";
+  $("result-address").textContent=p.address;
+  $("result-price").textContent=money(p.price);
+  $("result-bedrooms").textContent=p.bedrooms;
+  $("result-bathrooms").textContent=p.bathrooms;
+  $("result-latitude").textContent=p.latitude==null?"Not geocoded":p.latitude.toFixed(5);
+  $("result-longitude").textContent=p.longitude==null?"Not geocoded":p.longitude.toFixed(5);
+  hide($("result"),false);
+  updateAddButton();
+}
+async function search(address){
+  report("");
+  try {
+    const key=engine.normalize(address);
+    const cached=cache.has(key);
+    const p=cached?cache.get(key):await engine.propertyFor(address);
+    cache.set(key,p);showProperty(p,cached);
+  } catch(e) {report(e.message,true);}
+}
+function updateAddButton(){
+  const already=current&&selected.some(p=>p.key===current.key);
+  $("add-compare").disabled=!current||already||selected.length>=3;
+  $("add-compare").textContent=already?"Added to comparison":selected.length>=3?"Comparison list is full":"Add this property to comparison";
+}
+function renderSelected(){
+  $("compare-selected").replaceChildren();
+  selected.forEach(p=>{
+    const row=document.createElement("li"), text=document.createElement("div"), title=document.createElement("strong"), details=document.createElement("small"), remove=document.createElement("button");
+    title.textContent=p.address;details.textContent=money(p.price)+"/night · "+p.bedrooms+" bedrooms";
+    text.append(title,details);remove.type="button";remove.className="button button-light remove-btn";remove.textContent="Remove";remove.setAttribute("aria-label","Remove "+p.address);
+    remove.addEventListener("click",()=>{selected=selected.filter(x=>x.key!==p.key);renderSelected();});
+    row.append(text,remove);$("compare-selected").append(row);
+  });
+  $("selection-count").textContent=selected.length+" of 3 selected";
+  $("selected-help").textContent=selected.length>=2?"Ready to rank your selected properties.":"Search and add at least two properties.";
+  $("compare-button").disabled=selected.length<2;
+  hide($("clear-compare"),selected.length===0);
+  $("compare-results").replaceChildren();$("compare-status").textContent="";
+  updateAddButton();
+}
+$("search-form").addEventListener("submit",e=>{e.preventDefault();search($("address").value);});
+document.querySelectorAll("[data-address]").forEach(b=>b.addEventListener("click",()=>{$("address").value=b.dataset.address;search(b.dataset.address);}));
+$("add-compare").addEventListener("click",()=>{if(current&&!selected.some(p=>p.key===current.key)&&selected.length<3){selected.push(current);renderSelected();}});
+$("clear-compare").addEventListener("click",()=>{selected=[];renderSelected();});
+$("compare-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  try {
+    const ranked=engine.rank(selected,Number($("compare-budget").value),Number($("compare-bedrooms").value));
+    $("compare-results").replaceChildren();
+    ranked.forEach((p,i)=>{
+      const li=document.createElement("li"), info=document.createElement("div"), header=document.createElement("strong"), detail=document.createElement("small"), score=document.createElement("span");
+      header.textContent=(i+1)+". "+p.address;detail.textContent=money(p.price)+"/night · "+p.bedrooms+" bedrooms. "+p.reason;score.className="rank-score";score.textContent=p.score+"/100";info.append(header,detail);li.append(info,score);$("compare-results").append(li);
+    });
+    $("compare-status").textContent="Comparison complete — ranking computed locally using the original scoring formula.";
+  }catch(err){$("compare-status").textContent=err.message;}
+});
+renderSelected();
+
+</script>
+</body>
+</html>
